@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Present Perfect I — MD Talk</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --navy:        #0B1D3A;
+  --navy-deep:   #050D1A;
+  --navy-mid:    #0F2645;
+  --navy-light:  #163158;
+  --navy-surface:#0A1929;
+  --gold:        #C4A45A;
+  --gold-light:  #D4BA7A;
+  --gold-pale:   #E8D9B0;
+  --gold-glow:   rgba(196,164,90,0.12);
+  --gold-faint:  rgba(196,164,90,0.06);
+  --gold-line:   rgba(196,164,90,0.18);
+  --white:       #FFFFFF;
+  --cream:       rgba(255,255,255,0.88);
+  --muted:       rgba(255,255,255,0.42);
+  --rule:        rgba(196,164,90,0.12);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans:  'Raleway', 'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--navy-deep);
+  color: var(--white);
+  line-height: 1.7;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ═══ PIN ═══ */
+#pin-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--navy-deep);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+#pin-screen::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 20% 20%, rgba(196,164,90,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 60% at 80% 80%, rgba(22,49,88,0.5) 0%, transparent 60%);
+  pointer-events: none;
+}
+#pin-screen::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(196,164,90,0.10) 1px, transparent 1px);
+  background-size: 44px 44px; pointer-events: none; opacity: 0.6;
+}
+#pin-screen.unlocking { opacity: 0; transform: scale(1.03); pointer-events: none; }
+
+.pin-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.pin-overline {
+  font-size: 10px; font-weight: 600; letter-spacing: 5px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 2rem;
+  opacity: 0; animation: revealUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.3s forwards;
+}
+.pin-title {
+  font-family: var(--serif); font-size: clamp(2rem, 6vw, 3.2rem);
+  font-weight: 300; line-height: 1.05; color: var(--white); text-align: center;
+  margin-bottom: 0.35rem; letter-spacing: -0.01em;
+  opacity: 0; animation: revealUp 1s cubic-bezier(0.22,1,0.36,1) 0.5s forwards;
+}
+.pin-title em { font-style: italic; color: var(--gold-light); }
+.pin-divider {
+  width: 40px; height: 1px; background: var(--gold); margin: 1.5rem auto 1.75rem;
+  opacity: 0; animation: revealUp 0.9s ease 0.65s forwards;
+}
+.pin-sub {
+  font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 2.5rem;
+  opacity: 0; animation: revealUp 0.9s ease 0.7s forwards;
+}
+.pin-label {
+  font-size: 9px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(196,164,90,0.45); margin-bottom: 1.25rem;
+  opacity: 0; animation: revealUp 0.9s ease 0.85s forwards;
+}
+.pin-dots {
+  display: flex; gap: 1rem; margin-bottom: 2.25rem;
+  opacity: 0; animation: revealUp 0.9s ease 0.95s forwards;
+}
+.pin-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1px solid rgba(196,164,90,0.35); background: transparent;
+  transition: background 0.2s, border-color 0.25s, transform 0.18s;
+}
+.pin-dot.filled { background: var(--gold); border-color: var(--gold); transform: scale(1.15); }
+.pin-keypad {
+  display: grid; grid-template-columns: repeat(3, 64px); gap: 0.65rem;
+  opacity: 0; animation: revealUp 0.9s ease 1.05s forwards;
+}
+.pin-key {
+  width: 64px; height: 64px; border-radius: 50%;
+  border: 1px solid rgba(196,164,90,0.15); background: rgba(255,255,255,0.03);
+  color: var(--white); font-family: var(--serif); font-size: 1.4rem; font-weight: 300;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.pin-key:hover { background: rgba(196,164,90,0.08); border-color: rgba(196,164,90,0.35); }
+.pin-key.pressed { background: rgba(196,164,90,0.14); border-color: rgba(196,164,90,0.5); transform: scale(0.92); }
+.pin-key.key-empty { border: none; background: transparent; pointer-events: none; }
+.pin-key.key-del { font-family: var(--sans); font-size: 1rem; color: rgba(255,255,255,0.35); }
+.pin-error {
+  margin-top: 1.25rem; font-size: 10px; letter-spacing: 2px;
+  color: rgba(220,100,100,0.7); opacity: 0; transition: opacity 0.3s; text-align: center;
+}
+.pin-error.show { opacity: 1; }
+
+/* ═══ PAGE ═══ */
+#page {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 1.1s ease 0.2s, transform 1.1s ease 0.2s;
+  pointer-events: none;
+}
+#page.revealed { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+/* ═══ HERO ═══ */
+.hero {
+  min-height: 92vh; display: flex; align-items: center; justify-content: center;
+  background: var(--navy-deep); position: relative; overflow: hidden;
+  padding: 80px 32px 60px; isolation: isolate;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 55% 60% at 95% 5%, rgba(196,164,90,0.09) 0%, transparent 55%),
+              radial-gradient(ellipse 40% 40% at 85% 0%, rgba(22,49,88,0.6) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(196,164,90,0.2) 10%, rgba(196,164,90,0.75) 35%, rgba(196,164,90,1) 50%, rgba(196,164,90,0.75) 65%, rgba(196,164,90,0.2) 90%, transparent 100%);
+  z-index: 5;
+}
+.hero-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(196,164,90,0.10) 1px, transparent 1px);
+  background-size: 44px 44px; pointer-events: none; opacity: 0.5; z-index: 0;
+}
+.hero-geo { position: absolute; pointer-events: none; z-index: 0; }
+.hero-geo--ring {
+  width: 400px; height: 400px; border-radius: 50%;
+  border: 1px solid rgba(196,164,90,0.06); top: -120px; right: -80px;
+  animation: geoFloat 20s ease-in-out infinite;
+}
+.hero-geo--ring2 {
+  width: 280px; height: 280px; border-radius: 50%;
+  border: 1px solid rgba(196,164,90,0.04); bottom: -60px; left: -60px;
+  animation: geoFloat 24s ease-in-out infinite reverse;
+}
+.hero-geo--line {
+  width: 1px; height: 160px;
+  background: linear-gradient(180deg, transparent, rgba(196,164,90,0.15), transparent);
+  top: 10%; left: 12%; animation: geoFloat 16s ease-in-out infinite;
+}
+.hero-geo--diamond {
+  width: 14px; height: 14px; border: 1px solid rgba(196,164,90,0.12); transform: rotate(45deg);
+  top: 25%; right: 18%; animation: geoPulse 6s ease-in-out infinite;
+}
+.hero-inner { position: relative; z-index: 1; max-width: 760px; text-align: center; }
+.hero-overline {
+  font-size: 10px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 28px;
+  opacity: 0; animation: revealUp 1s cubic-bezier(0.22,1,0.36,1) 0.2s forwards;
+}
+.hero-title {
+  font-family: var(--serif); font-size: clamp(2.8rem, 7vw, 5rem);
+  font-weight: 300; line-height: 1.0; color: var(--white); margin-bottom: 24px; letter-spacing: -0.02em;
+  opacity: 0; animation: revealUp 1s cubic-bezier(0.22,1,0.36,1) 0.4s forwards;
+}
+.hero-title em {
+  font-style: italic; font-weight: 400;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-divider {
+  width: 48px; height: 1px; background: var(--gold); margin: 0 auto 24px;
+  opacity: 0; animation: revealUp 1s ease 0.55s forwards;
+}
+.hero-desc {
+  font-size: 15px; font-weight: 300; color: var(--muted); max-width: 520px; margin: 0 auto;
+  line-height: 1.85; letter-spacing: 0.3px;
+  opacity: 0; animation: revealUp 1s cubic-bezier(0.22,1,0.36,1) 0.65s forwards;
+}
+.hero-scroll {
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  z-index: 1; opacity: 0; animation: revealUp 1s ease 1.2s forwards;
+}
+.hero-scroll span {
+  display: block; width: 1px; height: 40px;
+  background: linear-gradient(180deg, var(--gold), transparent); margin: 0 auto;
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* ═══ SIDE NAV ═══ */
+.side-nav-toggle {
+  position: fixed; top: 32px; left: 28px; z-index: 200;
+  width: 40px; height: 40px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: 5px;
+  cursor: pointer; background: none; border: none; -webkit-tap-highlight-color: transparent;
+}
+.side-nav-toggle span {
+  display: block; width: 24px; height: 1px; background: var(--gold);
+  transition: transform 0.5s cubic-bezier(0.22,1,0.36,1), opacity 0.4s ease, width 0.4s cubic-bezier(0.22,1,0.36,1);
+  transform-origin: center;
+}
+.side-nav-toggle span:nth-child(2) { width: 16px; }
+.side-nav-toggle.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); width: 24px; }
+.side-nav-toggle.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.side-nav-toggle.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); width: 24px; }
+
+.side-nav-overlay {
+  position: fixed; inset: 0; z-index: 149;
+  background: rgba(5,13,26,0.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none; transition: opacity 0.6s cubic-bezier(0.22,1,0.36,1);
+}
+.side-nav-overlay.show { opacity: 1; pointer-events: auto; }
+
+.side-nav {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 150;
+  width: 280px; background: var(--navy-deep); border-right: 1px solid rgba(196,164,90,0.1);
+  transform: translateX(-100%); transition: transform 0.65s cubic-bezier(0.22,1,0.36,1);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.side-nav::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(196,164,90,0.08) 1px, transparent 1px);
+  background-size: 44px 44px; pointer-events: none; opacity: 0.5;
+}
+.side-nav::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent); opacity: 0.4;
+}
+.side-nav.open { transform: translateX(0); }
+.side-nav-header {
+  position: relative; z-index: 1; padding: 36px 32px 28px;
+  border-bottom: 1px solid rgba(196,164,90,0.1);
+}
+.side-nav-brand {
+  font-family: var(--sans); font-size: 10px; font-weight: 700;
+  letter-spacing: 4px; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 6px;
+}
+.side-nav-subtitle {
+  font-family: var(--serif); font-size: 1.1rem; font-weight: 300;
+  font-style: italic; color: rgba(255,255,255,0.5);
+}
+.side-nav-links {
+  position: relative; z-index: 1; flex: 1; padding: 20px 0;
+  overflow-y: auto; scrollbar-width: none;
+}
+.side-nav-links::-webkit-scrollbar { display: none; }
+.side-nav-link {
+  display: flex; align-items: center; gap: 16px; padding: 14px 32px;
+  text-decoration: none; font-size: 10px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase; color: rgba(255,255,255,0.35);
+  position: relative; transition: color 0.3s ease, background 0.3s ease;
+  border-left: 2px solid transparent;
+}
+.side-nav-link::before {
+  content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: 0; height: 1px; background: var(--gold);
+  transition: width 0.4s cubic-bezier(0.22,1,0.36,1);
+}
+.side-nav-link:hover { color: var(--white); background: rgba(196,164,90,0.05); }
+.side-nav-link:hover::before { width: 20px; }
+.side-nav-link.active { color: var(--gold); border-left-color: var(--gold); background: rgba(196,164,90,0.06); }
+.side-nav-link.active::before { width: 20px; }
+.side-nav-link-num {
+  font-family: var(--serif); font-size: 11px; font-style: italic;
+  color: rgba(196,164,90,0.35); min-width: 16px; transition: color 0.3s ease;
+}
+.side-nav-link:hover .side-nav-link-num, .side-nav-link.active .side-nav-link-num { color: var(--gold); }
+.side-nav-footer {
+  position: relative; z-index: 1; padding: 24px 32px;
+  border-top: 1px solid rgba(196,164,90,0.08);
+}
+.side-nav-footer-text {
+  font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.15);
+}
+.side-nav.open .side-nav-link { animation: linkReveal 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+.side-nav.open .side-nav-link:nth-child(1) { animation-delay: 0.12s; }
+.side-nav.open .side-nav-link:nth-child(2) { animation-delay: 0.18s; }
+.side-nav.open .side-nav-link:nth-child(3) { animation-delay: 0.24s; }
+.side-nav.open .side-nav-link:nth-child(4) { animation-delay: 0.30s; }
+.side-nav.open .side-nav-link:nth-child(5) { animation-delay: 0.36s; }
+.side-nav.open .side-nav-link:nth-child(6) { animation-delay: 0.42s; }
+
+/* ═══ MAIN LAYOUT ═══ */
+.main { max-width: 900px; margin: 0 auto; padding: 0 32px; }
+.section { padding: 60px 0; border-bottom: 1px solid var(--rule); }
+.section:last-child { border-bottom: none; }
+.section-overline {
+  font-size: 9px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 12px; display: block;
+}
+.section-title {
+  font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 300; color: var(--white); line-height: 1.2; margin-bottom: 32px;
+  position: relative; padding-bottom: 24px;
+}
+.section-title::after {
+  content: ''; position: absolute; bottom: 0; left: 0; width: 36px; height: 1px; background: var(--gold);
+}
+.section-title em { font-style: italic; color: var(--gold-light); }
+
+/* ═══ PHASE BLOCKS ═══ */
+.phase-entry {
+  display: grid; grid-template-columns: 52px 1fr;
+  padding: 40px 0; border-bottom: 1px solid var(--rule);
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.phase-entry.visible { opacity: 1; transform: translateY(0); }
+.phase-entry:last-child { border-bottom: none; }
+.phase-roman {
+  font-family: var(--serif); font-size: 12px; font-style: italic;
+  color: var(--gold); letter-spacing: 1px; padding-top: 4px;
+}
+.phase-main { padding-left: 32px; border-left: 1px solid var(--rule); }
+.phase-name {
+  font-family: var(--serif); font-size: clamp(1.1rem, 2vw, 1.4rem);
+  font-weight: 400; color: var(--white); line-height: 1.2; margin-bottom: 20px;
+}
+.phase-name em { font-style: italic; font-weight: 300; color: var(--gold-light); }
+
+/* ═══ GOLDEN RULE ═══ */
+.golden-rule {
+  background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+  border: 1px solid var(--gold-line); padding: 36px 40px; margin: 32px 0;
+  position: relative; overflow: hidden;
+}
+.golden-rule::before {
+  content: '"'; font-family: var(--serif); font-size: 9rem; line-height: 1;
+  color: rgba(196,164,90,0.07); position: absolute; right: 20px; top: -8px; pointer-events: none;
+}
+.golden-rule::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.gr-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px; display: block;
+}
+.gr-text {
+  font-family: var(--serif); font-size: 1.15rem; font-style: italic;
+  color: var(--cream); line-height: 1.75; font-weight: 300;
+}
+.gr-text strong { font-style: normal; font-weight: 600; color: var(--gold-pale); }
+
+/* ═══ DEFINITION BLOCK ═══ */
+.def-block {
+  background: rgba(196,164,90,0.04); border-left: 2px solid rgba(196,164,90,0.3);
+  padding: 20px 24px; margin-bottom: 20px;
+}
+.def-block p { font-size: 14px; font-weight: 300; color: var(--muted); line-height: 1.85; }
+.def-block strong { color: var(--cream); font-weight: 500; }
+.def-block em { color: var(--gold-light); font-style: italic; }
+
+/* ═══ EXAMPLES WITH TRANSLATION TOGGLE ═══ */
+.example-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.example-item { display: flex; flex-direction: column; gap: 4px; }
+.example-en {
+  font-family: var(--serif); font-size: 1.12rem; font-style: italic;
+  color: var(--cream); line-height: 1.55;
+}
+.example-en::before { content: "— "; color: var(--gold); font-style: normal; font-size: 0.85rem; }
+.trans-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 2px 0;
+}
+.trans-toggle span {
+  font-size: 9px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(196,164,90,0.4); transition: color 0.2s;
+}
+.trans-toggle svg {
+  width: 8px; height: 8px; fill: rgba(196,164,90,0.4);
+  transition: transform 0.25s, fill 0.2s;
+}
+.trans-toggle:hover span { color: var(--gold); }
+.trans-toggle:hover svg { fill: var(--gold); }
+.trans-toggle.open svg { transform: rotate(180deg); }
+.trans-text {
+  display: none; font-size: 12px; font-weight: 300;
+  color: rgba(255,255,255,0.32); font-style: normal;
+  padding-left: 20px; line-height: 1.6;
+}
+.trans-text.visible { display: block; }
+
+/* ═══ CONTRAST GRID ═══ */
+.contrast-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1px; background: var(--gold-line); margin-top: 24px;
+}
+.contrast-cell { background: var(--navy-mid); padding: 20px 24px; }
+.contrast-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px; display: block;
+}
+
+/* ═══ ADENDO ═══ */
+.adendo {
+  border-left: 2px solid rgba(196,164,90,0.2); padding: 20px 24px;
+  margin-top: 20px; background: rgba(196,164,90,0.04);
+}
+.adendo-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 12px; display: block;
+}
+.adendo p { font-size: 14px; font-weight: 300; color: var(--muted); line-height: 1.85; }
+.adendo strong { color: var(--cream); font-weight: 500; }
+.adendo em { color: var(--gold-light); font-style: italic; }
+
+/* ═══ WILL ITEMS (reused for use-cases) ═══ */
+.use-item {
+  display: grid; grid-template-columns: 52px 1fr;
+  padding: 36px 0; border-bottom: 1px solid var(--rule);
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.use-item.visible { opacity: 1; transform: translateY(0); }
+.use-item:last-child { border-bottom: none; }
+.use-num {
+  font-family: var(--serif); font-size: 1.6rem; font-style: italic;
+  color: var(--gold); opacity: 0.6; padding-top: 2px;
+}
+.use-body { padding-left: 32px; border-left: 1px solid var(--rule); }
+.use-title {
+  font-family: var(--serif); font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-weight: 400; color: var(--white); line-height: 1.2; margin-bottom: 16px;
+}
+.use-title em { font-style: italic; font-weight: 300; color: var(--gold-light); }
+.use-body > p { font-size: 14px; font-weight: 300; color: var(--muted); line-height: 1.85; margin-bottom: 16px; }
+
+/* ═══ EXERCISES ═══ */
+.exercise-block {
+  background: rgba(196,164,90,0.03); border: 1px solid var(--gold-line);
+  padding: 36px 40px; margin-bottom: 32px; position: relative; overflow: hidden;
+}
+.exercise-block::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.exercise-block h3 {
+  font-family: var(--serif); font-size: 1.3rem; font-weight: 400;
+  color: var(--white); margin-bottom: 6px;
+}
+.exercise-block .instructions {
+  font-size: 13px; font-weight: 300; color: var(--muted); margin-bottom: 28px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--rule);
+}
+
+.exercise-item { margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
+.exercise-item:last-of-type { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.exercise-item .question-text {
+  font-size: 15px; font-weight: 300; color: var(--cream); line-height: 1.7; margin-bottom: 12px;
+}
+
+.options-group { display: flex; flex-wrap: wrap; gap: 10px; }
+.option-btn {
+  padding: 9px 18px; border: 1px solid rgba(196,164,90,0.2);
+  background: rgba(255,255,255,0.03); border-radius: 1px;
+  font-family: var(--serif); font-size: 14px; font-style: italic;
+  cursor: pointer; color: var(--cream);
+  transition: all 0.2s;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(196,164,90,0.06); }
+.option-btn.selected { border-color: var(--gold); background: rgba(196,164,90,0.12); color: var(--gold-light); }
+.option-btn.correct { border-color: rgba(100,200,130,0.5); background: rgba(100,200,130,0.08); color: rgba(150,220,150,0.9); }
+.option-btn.incorrect { border-color: rgba(220,100,100,0.4); background: rgba(220,100,100,0.07); color: rgba(220,130,130,0.8); }
+.option-btn.reveal-correct { border-color: rgba(100,200,130,0.4); background: rgba(100,200,130,0.06); color: rgba(150,220,150,0.7); }
+
+.feedback-inline {
+  font-size: 12px; font-weight: 300; letter-spacing: 0.3px;
+  margin-top: 8px; padding: 6px 12px; display: none;
+}
+.feedback-inline.show { display: block; }
+.feedback-inline.ok { color: rgba(150,220,150,0.8); }
+.feedback-inline.no { color: rgba(220,130,130,0.8); }
+
+/* Fill in blanks */
+.fill-exercise { margin-bottom: 28px; }
+.fill-exercise .context {
+  font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px;
+}
+.fill-line {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-bottom: 10px; font-size: 15px; font-weight: 300; line-height: 1.9; color: var(--cream);
+}
+.fill-speaker {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; min-width: 24px;
+}
+.fill-speaker.spA { color: var(--gold); }
+.fill-speaker.spB { color: rgba(255,255,255,0.4); }
+.hint-verb { font-size: 12px; font-weight: 300; color: rgba(196,164,90,0.35); font-style: italic; }
+
+.blank-input {
+  border: none; border-bottom: 1px solid rgba(196,164,90,0.3);
+  background: transparent;
+  font-family: var(--serif); font-style: italic; font-size: 17px;
+  color: var(--gold-light); min-width: 100px; max-width: 180px;
+  padding: 2px 4px; outline: none; text-align: center;
+  transition: border-color 0.2s;
+}
+.blank-input:focus { border-bottom-color: var(--gold); }
+.blank-input.correct { border-bottom-color: rgba(100,200,130,0.5); color: rgba(150,220,150,0.9); }
+.blank-input.incorrect { border-bottom-color: rgba(220,100,100,0.4); color: rgba(220,130,130,0.8); }
+
+.btn-check {
+  margin-top: 24px; padding: 12px 28px;
+  background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+  color: var(--gold); border: 1px solid var(--gold-line);
+  font-family: var(--sans); font-size: 10px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  cursor: pointer; transition: background 0.2s, border-color 0.2s;
+}
+.btn-check:hover { border-color: var(--gold); background: rgba(196,164,90,0.1); }
+
+.btn-reveal {
+  margin-top: 24px; margin-left: 12px; padding: 12px 28px;
+  background: transparent; color: var(--muted);
+  border: 1px solid rgba(196,164,90,0.1);
+  font-family: var(--sans); font-size: 10px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-reveal:hover { border-color: rgba(196,164,90,0.3); color: rgba(255,255,255,0.55); }
+
+.score-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
+  padding: 10px 18px; background: rgba(196,164,90,0.08);
+  border: 1px solid rgba(196,164,90,0.2);
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted);
+}
+.score-badge .score-num {
+  font-family: var(--serif); font-size: 22px; color: var(--gold); font-style: italic;
+}
+
+/* ═══ SERIES NAVIGATION ═══ */
+.series-nav {
+  background: var(--navy-deep);
+  border-top: 1px solid var(--rule);
+  padding: 80px 32px;
+  position: relative; overflow: hidden;
+}
+.series-nav::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(196,164,90,0.07) 1px, transparent 1px);
+  background-size: 44px 44px; pointer-events: none; opacity: 0.5;
+}
+.series-nav::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.3;
+}
+.series-nav-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+.series-nav-header { margin-bottom: 52px; }
+.series-nav-overline {
+  font-size: 9px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold); display: block; margin-bottom: 12px;
+}
+.series-nav-title {
+  font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 300; color: var(--white); line-height: 1.15; margin-bottom: 16px;
+}
+.series-nav-title em { font-style: italic; color: var(--gold-light); }
+.series-nav-desc {
+  font-size: 14px; font-weight: 300; color: var(--muted); max-width: 560px; line-height: 1.85;
+}
+.series-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  background: var(--gold-line);
+}
+@media (max-width: 860px) {
+  .series-cards { grid-template-columns: 1fr; }
+}
+.series-card {
+  background: var(--navy-surface); padding: 32px 28px;
+  display: flex; flex-direction: column;
+  position: relative; transition: background 0.3s;
+}
+.series-card--current { background: var(--navy-mid); }
+.series-card--current::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+}
+.series-card--next, .series-card--exercises { opacity: 0.7; }
+.series-card--next:hover, .series-card--exercises:hover { background: rgba(255,255,255,0.02); opacity: 0.85; }
+.series-card-top {
+  display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;
+}
+.series-card-num {
+  font-family: var(--serif); font-size: 2.4rem; font-weight: 300; font-style: italic;
+  color: rgba(196,164,90,0.3); line-height: 1;
+}
+.series-card--current .series-card-num { color: var(--gold); }
+.series-card-badge {
+  font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 1px;
+}
+.series-card-badge--current {
+  background: rgba(196,164,90,0.15); color: var(--gold); border: 1px solid rgba(196,164,90,0.3);
+}
+.series-card-badge--soon {
+  background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.08);
+}
+.series-card-title {
+  font-family: var(--serif); font-size: 1.3rem; font-weight: 400;
+  color: var(--white); line-height: 1.2; margin-bottom: 6px;
+}
+.series-card-title em { font-style: italic; color: var(--gold-light); }
+.series-card--next .series-card-title, .series-card--exercises .series-card-title { color: rgba(255,255,255,0.6); }
+.series-card-level {
+  font-size: 9px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 24px;
+}
+.series-card--next .series-card-level, .series-card--exercises .series-card-level { color: rgba(196,164,90,0.4); }
+.series-card-topics {
+  list-style: none; display: flex; flex-direction: column; gap: 8px;
+  flex: 1; margin-bottom: 28px;
+}
+.series-card-topics li {
+  font-size: 12px; font-weight: 300; color: var(--muted); line-height: 1.5;
+  padding-left: 14px; position: relative;
+}
+.series-card-topics li::before {
+  content: ''; position: absolute; left: 0; top: 8px;
+  width: 5px; height: 1px; background: rgba(196,164,90,0.4);
+}
+.series-card--current .series-card-topics li { color: rgba(255,255,255,0.6); }
+.series-card--current .series-card-topics li::before { background: var(--gold); }
+.series-card-cta { margin-top: auto; }
+.series-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  padding: 10px 20px; text-decoration: none; border-radius: 1px; transition: all 0.25s;
+}
+.series-btn--active {
+  background: rgba(196,164,90,0.12); color: var(--gold); border: 1px solid rgba(196,164,90,0.35);
+}
+.series-btn--active:hover { background: rgba(196,164,90,0.2); border-color: var(--gold); }
+.series-btn--disabled {
+  background: transparent; color: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.07); cursor: default;
+}
+
+/* ═══ MORE / FOOTER ═══ */
+.more-section {
+  background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 100%);
+  padding: 80px 32px; display: flex; justify-content: space-between; align-items: center;
+  gap: 40px; flex-wrap: wrap; border-top: 1px solid var(--rule);
+  position: relative; overflow: hidden;
+}
+.more-section::before {
+  content: ''; position: absolute; top: -40%; right: -8%;
+  width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(196,164,90,0.06) 0%, transparent 65%); pointer-events: none;
+}
+.more-left {
+  font-family: var(--serif); font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+  font-weight: 300; line-height: 1.45; color: var(--white); max-width: 380px;
+}
+.more-left em { font-style: italic; color: var(--gold-light); }
+.more-links { display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+.btn-more {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--white); text-decoration: none; padding-bottom: 4px;
+  border-bottom: 1px solid rgba(196,164,90,0.25); transition: color 0.25s, border-color 0.25s;
+}
+.btn-more:hover { color: var(--gold-light); border-color: var(--gold-light); }
+.btn-more.secondary { color: var(--muted); border-bottom-color: rgba(196,164,90,0.1); }
+.btn-more.secondary:hover { color: rgba(255,255,255,0.65); border-bottom-color: rgba(196,164,90,0.3); }
+.btn-arrow { transition: transform 0.25s; }
+.btn-more:hover .btn-arrow { transform: translateX(4px); }
+
+footer {
+  background: var(--navy-deep); text-align: center; padding: 44px 24px;
+  border-top: 1px solid var(--rule); position: relative;
+}
+footer::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.25;
+}
+.footer-brand { font-family: var(--serif); font-size: 1.1rem; color: var(--gold); margin-bottom: 6px; letter-spacing: 1px; }
+.footer-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 10px; }
+.footer-link {
+  display: flex; align-items: center; gap: 0.5rem; text-decoration: none;
+  color: rgba(255,255,255,0.3); font-size: 11px; letter-spacing: 0.06em; transition: color 0.2s;
+}
+.footer-link:hover { color: var(--gold-light); }
+.footer-link svg { width: 14px; height: 14px; fill: currentColor; }
+.footer-copy { font-size: 10.5px; color: rgba(255,255,255,0.18); letter-spacing: 0.5px; margin-top: 14px; }
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes geoFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-18px); }
+}
+@keyframes geoPulse {
+  0%,100% { opacity: 0.5; transform: rotate(45deg) scale(1); }
+  50% { opacity: 1; transform: rotate(45deg) scale(1.3); }
+}
+@keyframes scrollPulse {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  50.01% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes linkReveal {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 768px) {
+  .hero { min-height: 80vh; padding: 60px 20px 40px; }
+  .hero-geo--ring, .hero-geo--ring2 { display: none; }
+  .hero-scroll { display: none; }
+  .main { padding: 0 20px; }
+  .section { padding: 48px 0; }
+  .phase-entry, .use-item { grid-template-columns: 36px 1fr; }
+  .phase-main, .use-body { padding-left: 18px; }
+  .contrast-grid { grid-template-columns: 1fr; }
+  .exercise-block { padding: 24px 20px; }
+  .more-section { flex-direction: column; align-items: flex-start; padding: 60px 20px; }
+  footer { padding: 36px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ PIN ═══ -->
+<div id="pin-screen">
+  <div class="pin-inner">
+    <p class="pin-overline">Instituto MD Talk</p>
+    <h2 class="pin-title">Present Perfect <em>I</em></h2>
+    <div class="pin-divider"></div>
+    <p class="pin-sub">Grammar Series · B1–B2</p>
+    <p class="pin-label">Enter access PIN</p>
+    <div class="pin-dots">
+      <div class="pin-dot" id="d0"></div><div class="pin-dot" id="d1"></div>
+      <div class="pin-dot" id="d2"></div><div class="pin-dot" id="d3"></div>
+    </div>
+    <div class="pin-keypad">
+      <button class="pin-key" data-v="1">1</button><button class="pin-key" data-v="2">2</button><button class="pin-key" data-v="3">3</button>
+      <button class="pin-key" data-v="4">4</button><button class="pin-key" data-v="5">5</button><button class="pin-key" data-v="6">6</button>
+      <button class="pin-key" data-v="7">7</button><button class="pin-key" data-v="8">8</button><button class="pin-key" data-v="9">9</button>
+      <button class="pin-key key-empty"></button><button class="pin-key" data-v="0">0</button><button class="pin-key key-del" data-v="del">⌫</button>
+    </div>
+    <p class="pin-error" id="pin-error">PIN incorreto. Tente novamente.</p>
+  </div>
+</div>
+
+<!-- ═══ PAGE ═══ -->
+<div id="page">
+
+<button class="side-nav-toggle" id="navToggle" onclick="toggleNav()">
+  <span></span><span></span><span></span>
+</button>
+<div class="side-nav-overlay" id="navOverlay" onclick="closeNav()"></div>
+<div class="side-nav" id="sideNav">
+  <div class="side-nav-header">
+    <span class="side-nav-brand">MD Talk</span>
+    <span class="side-nav-subtitle">Present Perfect I</span>
+  </div>
+  <nav class="side-nav-links">
+    <a href="#intro"       class="side-nav-link" onclick="closeNav()"><span class="side-nav-link-num">★</span>Introdução</a>
+    <a href="#estrutura"   class="side-nav-link" onclick="closeNav()"><span class="side-nav-link-num">I</span>Estrutura</a>
+    <a href="#experiencia" class="side-nav-link" onclick="closeNav()"><span class="side-nav-link-num">II</span>Experiência</a>
+    <a href="#been-gone"   class="side-nav-link" onclick="closeNav()"><span class="side-nav-link-num">III</span>Been vs. Gone</a>
+    <a href="#dinamica"    class="side-nav-link" onclick="closeNav()"><span class="side-nav-link-num">IV</span>PP × Past Simple</a>
+    <a href="#medicina"    class="side-nav-link" onclick="closeNav()"><span class="side-nav-link-num">V</span>Medicina</a>
+    <a href="#exercises"   class="side-nav-link" onclick="closeNav()"><span class="side-nav-link-num">VI</span>Exercises</a>
+  </nav>
+  <div class="side-nav-footer">
+    <span class="side-nav-footer-text">Grammar Series · B1–B2</span>
+  </div>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero-dots"></div>
+  <div class="hero-geo hero-geo--ring"></div>
+  <div class="hero-geo hero-geo--ring2"></div>
+  <div class="hero-geo hero-geo--line"></div>
+  <div class="hero-geo hero-geo--diamond"></div>
+  <div class="hero-inner">
+    <p class="hero-overline">Instituto MD Talk · Grammar Series · B1–B2</p>
+    <h1 class="hero-title">Present<br><em>Perfect I</em></h1>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">Estrutura · Experiência · Been vs. Gone · Dinâmica PP × Past Simple · Aplicação Clínica — porque a ponte entre o passado e o presente muda tudo na anamnese.</p>
+  </div>
+  <div class="hero-scroll"><span></span></div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+  <!-- INTRO -->
+  <section class="section" id="intro">
+    <span class="section-overline">Por que isso importa</span>
+    <h2 class="section-title">A ponte entre o passado <em>e o presente</em></h2>
+
+    <div class="phase-entry" data-reveal>
+      <div class="phase-roman">—</div>
+      <div class="phase-main">
+        <p style="font-size:15px;font-weight:300;color:var(--muted);line-height:1.9;margin-bottom:20px;">O Present Perfect é o tempo verbal que conecta uma ação passada ao momento atual. Diferente do Past Simple — que descreve eventos encerrados num ponto fixo do tempo — o Present Perfect mantém o foco no <strong style="color:var(--cream);font-weight:500;">impacto presente</strong> de algo que aconteceu. Para o médico que entrevista um paciente, isso não é um detalhe gramatical: é a diferença entre fazer a pergunta certa e perder informação clínica essencial.</p>
+        <div class="golden-rule">
+          <span class="gr-label">Regra de Ouro do Present Perfect</span>
+          <p class="gr-text">O Present Perfect <strong>não pergunta "quando"</strong> — pergunta "já". O foco não é o momento da ação, mas <strong>o fato de que ela aconteceu</strong> e carrega consequências para o agora. Quando o "quando" importa, muda-se imediatamente para o Past Simple.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTRUTURA -->
+  <section class="section" id="estrutura">
+    <span class="section-overline">Nota 01</span>
+    <h2 class="section-title">A Estrutura Básica — <em>Breakdown</em></h2>
+
+    <div class="phase-entry" data-reveal>
+      <div class="phase-roman">I</div>
+      <div class="phase-main">
+        <h3 class="phase-name">Subject + have/has + <em>Past Participle</em></h3>
+        <div class="def-block">
+          <p>Para formar o Present Perfect, usamos sempre uma fórmula fixa. O auxiliar muda de acordo com o sujeito: <strong>have</strong> para I, You, We, They — e <strong>has</strong> para He, She, It. O verbo principal está sempre no <em>Past Participle</em> (3ª coluna dos verbos irregulares).</p>
+        </div>
+        <div class="contrast-grid">
+          <div class="contrast-cell">
+            <span class="contrast-label">I · You · We · They → have</span>
+            <ul class="example-list">
+              <li class="example-item">
+                <span class="example-en">I have (I've) worked.</span>
+                <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+                <span class="trans-text">Eu trabalhei. / Eu já trabalhei.</span>
+              </li>
+              <li class="example-item">
+                <span class="example-en">They have arrived.</span>
+                <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+                <span class="trans-text">Eles chegaram. / Eles já chegaram.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="contrast-cell">
+            <span class="contrast-label">He · She · It → has</span>
+            <ul class="example-list">
+              <li class="example-item">
+                <span class="example-en">She has (She's) worked.</span>
+                <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+                <span class="trans-text">Ela trabalhou. / Ela já trabalhou.</span>
+              </li>
+              <li class="example-item">
+                <span class="example-en">He has left.</span>
+                <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+                <span class="trans-text">Ele foi embora. / Ele já saiu.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIÊNCIA -->
+  <section class="section" id="experiencia">
+    <span class="section-overline">Nota 02</span>
+    <h2 class="section-title">O Foco na Experiência — <em>o "quando" não importa</em></h2>
+
+    <div class="phase-entry" data-reveal>
+      <div class="phase-roman">II</div>
+      <div class="phase-main">
+        <h3 class="phase-name">Experiências passadas — <em>o impacto é o que fica</em></h3>
+        <div class="def-block">
+          <p>Nós usamos o Present Perfect para falar de experiências passadas onde <strong>o momento exato em que a ação ocorreu não é importante, não é conhecido ou é um segredo</strong>. O que importa é o impacto da ação no presente — o fato de que você viveu aquilo.</p>
+        </div>
+        <ul class="example-list">
+          <li class="example-item">
+            <span class="example-en">I've read a very nice book!</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Li um livro muito bom! — A ação terminou, mas o foco é que eu conheço a história agora. Não importa se foi ontem ou há dois anos.</span>
+          </li>
+          <li class="example-item">
+            <span class="example-en">I've lived in SP!</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Já morei em SP! — É uma experiência de vida que carrego comigo, mas que também já terminou.</span>
+          </li>
+        </ul>
+        <div class="adendo">
+          <span class="adendo-label">Atenção — quando o "quando" aparece, troca para Past Simple</span>
+          <p>Se você disser <em>quando</em> aconteceu (yesterday, in 2010, last week), a regra muda. <strong>Você é obrigado a usar o Past Simple.</strong> Exemplo: <em>"I lived in SP in 2015."</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEEN VS GONE -->
+  <section class="section" id="been-gone">
+    <span class="section-overline">Nota 03</span>
+    <h2 class="section-title">Been <em>vs.</em> Gone — <em>a regra da passagem</em></h2>
+
+    <div class="phase-entry" data-reveal>
+      <div class="phase-roman">—</div>
+      <div class="phase-main">
+        <p style="font-size:15px;font-weight:300;color:var(--muted);line-height:1.9;margin-bottom:24px;"><em style="color:var(--gold-light);">Been</em> é uma passagem de <strong style="color:var(--cream);">ida e volta</strong> — a pessoa foi e já voltou. <em style="color:var(--gold-light);">Gone</em> é uma passagem <strong style="color:var(--cream);">só de ida</strong> — a pessoa foi e ainda não voltou. Nativos percebem essa distinção imediatamente.</p>
+      </div>
+    </div>
+
+    <div class="use-item" data-reveal>
+      <div class="use-num">1</div>
+      <div class="use-body">
+        <h3 class="use-title">She has been to Italy — <em>foi e voltou</em></h3>
+        <p>Ela viajou para a Itália no passado, mas já voltou. Contexto: você está contando as experiências de vida dela. Se ligar agora, ela atende — não está mais na Itália.</p>
+        <ul class="example-list">
+          <li class="example-item">
+            <span class="example-en">She has been to Italy.</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Ela já foi à Itália. (e já voltou)</span>
+          </li>
+          <li class="example-item">
+            <span class="example-en">I have been to Italy.</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Já fui à Itália. — A frase mais comum e natural para compartilhar uma experiência de viagem conversando com alguém no Brasil.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="use-item" data-reveal>
+      <div class="use-num">2</div>
+      <div class="use-body">
+        <h3 class="use-title">She has gone to Italy — <em>foi e ainda está lá</em></h3>
+        <p>Ela viajou para a Itália e ainda está lá (ou está no avião, a caminho). Contexto: alguém pergunta "Onde está a Maria?" — você justifica a ausência dela. Se procurarem por ela na cidade, não vão encontrá-la.</p>
+        <ul class="example-list">
+          <li class="example-item">
+            <span class="example-en">She has gone to Italy.</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Ela foi para a Itália. (e ainda está lá)</span>
+          </li>
+        </ul>
+        <div class="adendo">
+          <span class="adendo-label">O paradoxo do "I have gone" em conversa presencial</span>
+          <p>Dizer <em>"I have gone to Italy"</em> cara a cara cria uma impossibilidade lógica: se você está presente na conversa, não pode estar ainda na Itália. Sua presença física contradiz o significado de <em>gone</em>. <strong>Só é possível em bilhetes escritos, respostas automáticas de e-mail ou mensagens enviadas enquanto você já está no destino.</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DINÂMICA -->
+  <section class="section" id="dinamica">
+    <span class="section-overline">Nota 04</span>
+    <h2 class="section-title">Present Perfect <em>× Past Simple</em></h2>
+
+    <div class="phase-entry" data-reveal>
+      <div class="phase-roman">—</div>
+      <div class="phase-main">
+        <p style="font-size:15px;font-weight:300;color:var(--muted);line-height:1.9;margin-bottom:24px;">A regra de ouro de uma conversa em inglês é como esses dois tempos verbais interagem. Um abre a porta; o outro entra na sala.</p>
+      </div>
+    </div>
+
+    <div class="use-item" data-reveal>
+      <div class="use-num">PP</div>
+      <div class="use-body">
+        <h3 class="use-title">Present Perfect — <em>"abrir a porta"</em></h3>
+        <p>Usado para descobrir se a ação aconteceu em algum momento da vida. Faz a pergunta geral, sem especificar quando.</p>
+        <ul class="example-list">
+          <li class="example-item">
+            <span class="example-en">Have you ever been to Japan?</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Você já foi ao Japão? (alguma vez na vida)</span>
+          </li>
+          <li class="example-item">
+            <span class="example-en">Have you ever managed a team?</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Você já gerenciou uma equipe?</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="use-item" data-reveal>
+      <div class="use-num">PS</div>
+      <div class="use-body">
+        <h3 class="use-title">Past Simple — <em>"entrar na sala"</em></h3>
+        <p>Uma vez que você descobre que a ação aconteceu, quer os detalhes específicos: what, when, where, how. O "quando" agora importa.</p>
+        <ul class="example-list">
+          <li class="example-item">
+            <span class="example-en">When did you go? What did you do there?</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Quando você foi? O que você fez lá?</span>
+          </li>
+        </ul>
+        <div class="contrast-grid" style="margin-top:24px;">
+          <div class="contrast-cell">
+            <span class="contrast-label">PP — porta</span>
+            <ul class="example-list">
+              <li class="example-item">
+                <span class="example-en" style="font-size:1rem;">Have you ever had surgery?</span>
+                <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+                <span class="trans-text">Você já fez alguma cirurgia? (alguma vez)</span>
+              </li>
+            </ul>
+          </div>
+          <div class="contrast-cell">
+            <span class="contrast-label">PS — detalhes</span>
+            <ul class="example-list">
+              <li class="example-item">
+                <span class="example-en" style="font-size:1rem;">What happened? When was it?</span>
+                <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+                <span class="trans-text">O que aconteceu? Quando foi?</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDICINA -->
+  <section class="section" id="medicina">
+    <span class="section-overline">Aplicação Clínica</span>
+    <h2 class="section-title">A importância do Present Perfect <em>na Medicina</em></h2>
+
+    <div class="phase-entry" data-reveal>
+      <div class="phase-roman">—</div>
+      <div class="phase-main">
+        <p style="font-size:15px;font-weight:300;color:var(--muted);line-height:1.9;margin-bottom:20px;">A relação entre o Present Perfect e o histórico clínico (<em style="color:var(--gold-light);">patient's history</em> ou anamnese) na medicina é total e absoluta. Esse é o <strong style="color:var(--cream);font-weight:500;">tempo verbal mais importante</strong> para os profissionais de saúde ao entrevistar um paciente.</p>
+        <div class="golden-rule">
+          <span class="gr-label">Resumo clínico</span>
+          <p class="gr-text">Na medicina, o Present Perfect é a <strong>ferramenta de diagnóstico principal</strong>. Ele serve para fazer um "mapeamento" rápido do corpo e do histórico do paciente até o dia de hoje. Só depois de mapear esse terreno é que o médico utiliza o Past Simple para fazer uma investigação detalhada de um problema específico.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="use-item" data-reveal>
+      <div class="use-num">1</div>
+      <div class="use-body">
+        <h3 class="use-title">Foco no impacto no "presente" — <em>o "quando" não importa na triagem</em></h3>
+        <p>O objetivo de um histórico médico é descobrir eventos do passado do paciente que têm consequência direta na saúde atual. Não importa se você teve catapora em 1995 ou 1998 — o que importa é se o seu corpo já passou por aquela experiência.</p>
+        <ul class="example-list">
+          <li class="example-item">
+            <span class="example-en">Have you ever had surgery?</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Você já fez alguma cirurgia?</span>
+          </li>
+          <li class="example-item">
+            <span class="example-en">Have you ever been allergic to penicillin?</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Você já teve alergia a penicilina?</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="use-item" data-reveal>
+      <div class="use-num">2</div>
+      <div class="use-body">
+        <h3 class="use-title">Sintomas ao longo do tempo — <em>algo que começou e continua</em></h3>
+        <p>Pacientes chegam com queixas de algo que aconteceu no passado e que continua sendo um problema no momento exato da consulta. O Present Perfect é a forma gramatical perfeita para investigar isso.</p>
+        <ul class="example-list">
+          <li class="example-item">
+            <span class="example-en">Have you experienced any chest pain recently?</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Você tem sentido alguma dor no peito recentemente?</span>
+          </li>
+          <li class="example-item">
+            <span class="example-en">Has your vision changed at all?</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Sua visão mudou de alguma forma?</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="use-item" data-reveal>
+      <div class="use-num">3</div>
+      <div class="use-body">
+        <h3 class="use-title">Tratamentos prévios — <em>o que já foi feito até agora</em></h3>
+        <p>Quando um paciente chega ao pronto-socorro ou à clínica, a equipe precisa saber quais ações já foram tomadas para tratar o problema até aquele exato instante — independentemente da hora exata em que o remédio foi engolido.</p>
+        <ul class="example-list">
+          <li class="example-item">
+            <span class="example-en">Have you taken any medication for this pain?</span>
+            <button class="trans-toggle" onclick="toggleTrans(this)"><span>ver tradução</span><svg viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z"/></svg></button>
+            <span class="trans-text">Você tomou algum remédio para essa dor?</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="use-item" data-reveal>
+      <div class="use-num">4</div>
+      <div class="use-body">
+        <h3 class="use-title">O diálogo clínico completo — <em>PP abre, PS investiga</em></h3>
+        <p>Observe como os dois tempos verbais alternam ao longo da entrevista médica: Present Perfect para mapear, Past Simple para detalhar.</p>
+        <div class="contrast-grid" style="margin-top:20px;">
+          <div class="contrast-cell">
+            <span class="contrast-label">Médico — Present Perfect</span>
+            <ul class="example-list">
+              <li class="example-item">
+                <span class="example-en" style="font-size:1rem;">Have you taken any medication for this?</span>
+              </li>
+            </ul>
+          </div>
+          <div class="contrast-cell">
+            <span class="contrast-label">Paciente — confirmação</span>
+            <ul class="example-list">
+              <li class="example-item">
+                <span class="example-en" style="font-size:1rem;">Yes, I have.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="contrast-cell">
+            <span class="contrast-label">Médico — Past Simple</span>
+            <ul class="example-list">
+              <li class="example-item">
+                <span class="example-en" style="font-size:1rem;">What did you take?</span>
+              </li>
+            </ul>
+          </div>
+          <div class="contrast-cell">
+            <span class="contrast-label">Paciente — Past Simple</span>
+            <ul class="example-list">
+              <li class="example-item">
+                <span class="example-en" style="font-size:1rem;">I took an antacid yesterday evening.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="adendo" style="margin-top:20px;">
+          <span class="adendo-label">A conversa volta ao PP a cada novo tópico</span>
+          <p><em>"Have you had any other symptoms, such as vomiting or diarrhea?"</em> — quando o médico muda de assunto para investigar outra coisa de forma geral, o Present Perfect retorna.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXERCISES -->
+  <section class="section" id="exercises">
+    <span class="section-overline">Practice</span>
+    <h2 class="section-title"><em>Exercises</em></h2>
+
+    <!-- PART 1 -->
+    <div class="exercise-block" data-reveal>
+      <h3>Parte 1</h3>
+      <div class="instructions">Circule a forma correta. Marque (✓) se ambas as formas forem possíveis.</div>
+      <div id="part1"></div>
+      <button class="btn-check" onclick="checkPart1()">Check Answers</button>
+      <button class="btn-reveal" onclick="revealPart1()">Reveal Key</button>
+      <div id="score1"></div>
+    </div>
+
+    <!-- PART 2 -->
+    <div class="exercise-block" data-reveal>
+      <h3>Parte 2</h3>
+      <div class="instructions">Been or Gone? Circule a forma correta. Marque (✓) se ambas forem possíveis.</div>
+      <div id="part2"></div>
+      <button class="btn-check" onclick="checkPart2()">Check Answers</button>
+      <button class="btn-reveal" onclick="revealPart2()">Reveal Key</button>
+      <div id="score2"></div>
+    </div>
+
+    <!-- PART 3 -->
+    <div class="exercise-block" data-reveal>
+      <h3>Parte 3</h3>
+      <div class="instructions">Complete com Present Perfect ou Past Simple usando o verbo entre parênteses.</div>
+      <div id="part3"></div>
+      <button class="btn-check" onclick="checkPart3()">Check Answers</button>
+      <button class="btn-reveal" onclick="revealPart3()">Reveal Key</button>
+      <div id="score3"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- CTA -->
+<div class="more-section">
+  <div class="more-left">Agora é hora de<br><em>continuar sua jornada.</em></div>
+  <div class="more-links">
+    <a href="https://institutomdtalk.github.io/portaldoaluno/" target="_blank" class="btn-more">Voltar ao Portal do Aluno <span class="btn-arrow">&#8594;</span></a>
+    <a href="#exercises" class="btn-more secondary">Refazer os Exercises <span class="btn-arrow">&#8594;</span></a>
+  </div>
+</div>
+
+<!-- SERIES NAVIGATION -->
+<div class="series-nav">
+  <div class="series-nav-inner">
+    <div class="series-nav-header">
+      <span class="series-nav-overline">Grammar Series</span>
+      <h2 class="series-nav-title">Present Perfect — <em>Complete Series</em></h2>
+      <p class="series-nav-desc">Do zero ao domínio total. Cada módulo aprofunda uma camada do Present Perfect — de A1 a C2, cobrindo todas as nuances que o native speaker usa e percebe.</p>
+    </div>
+
+    <div class="series-cards">
+
+      <!-- Card 1 — current -->
+      <div class="series-card series-card--current">
+        <div class="series-card-top">
+          <span class="series-card-num">I</span>
+          <span class="series-card-badge series-card-badge--current">Você está aqui</span>
+        </div>
+        <h3 class="series-card-title">Present Perfect <em>1</em></h3>
+        <p class="series-card-level">A1 — C2</p>
+        <ul class="series-card-topics">
+          <li>Estrutura: have/has + Past Participle</li>
+          <li>Experiência passada — o "quando" não importa</li>
+          <li>Been vs. Gone — a regra da passagem</li>
+          <li>PP × Past Simple — a dinâmica da conversa</li>
+          <li>Aplicação clínica — anamnese e sintomas</li>
+        </ul>
+        <div class="series-card-cta">
+          <a href="#intro" class="series-btn series-btn--active">Rever conteúdo &#8594;</a>
+        </div>
+      </div>
+
+      <!-- Card 2 — next -->
+      <div class="series-card series-card--next">
+        <div class="series-card-top">
+          <span class="series-card-num">II</span>
+          <span class="series-card-badge series-card-badge--soon">Em breve</span>
+        </div>
+        <h3 class="series-card-title">Present Perfect <em>2</em></h3>
+        <p class="series-card-level">B1 — C2</p>
+        <ul class="series-card-topics">
+          <li>For e Since — duração até o presente</li>
+          <li>Just, Already, Yet, Still — marcadores temporais</li>
+          <li>Present Perfect Continuous</li>
+          <li>PP com Ever, Never, Before</li>
+          <li>Nuances C1/C2 — registros formal e acadêmico</li>
+        </ul>
+        <div class="series-card-cta">
+          <span class="series-btn series-btn--disabled">Coming Soon</span>
+        </div>
+      </div>
+
+      <!-- Card 3 — exercises -->
+      <div class="series-card series-card--exercises">
+        <div class="series-card-top">
+          <span class="series-card-num">+</span>
+          <span class="series-card-badge series-card-badge--soon">Em breve</span>
+        </div>
+        <h3 class="series-card-title">Access More <em>Exercises</em></h3>
+        <p class="series-card-level">A1 — C2 · All Levels</p>
+        <ul class="series-card-topics">
+          <li>Exercícios clínicos — diálogos médico-paciente</li>
+          <li>Error correction — encontre e corrija o erro</li>
+          <li>Translation drills — PT → EN</li>
+          <li>Cloze tests com textos médicos reais</li>
+          <li>Simulados cronometrados por nível</li>
+        </ul>
+        <div class="series-card-cta">
+          <span class="series-btn series-btn--disabled">Coming Soon</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p class="footer-brand">Instituto MD Talk</p>
+  <div class="footer-links">
+    <a href="https://instagram.com/inglesmedico.thaifaria" target="_blank" class="footer-link">
+      <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+      @inglesmedico.thaifaria
+    </a>
+    <a href="https://wa.me/5514997758941" target="_blank" class="footer-link">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      +55 14 99775-8941
+    </a>
+  </div>
+  <p class="footer-copy">Present Perfect I · Grammar Series · A1–C2 &nbsp;&#183;&nbsp; 2026</p>
+</footer>
+
+</div><!-- #page -->
+
+<script>
+/* ── PIN ── */
+const CORRECT = '2204';
+let entered = '';
+function updateDots() {
+  for (let i = 0; i < 4; i++) document.getElementById('d'+i).classList.toggle('filled', i < entered.length);
+}
+function shakeError() {
+  const dots = document.querySelector('.pin-dots');
+  dots.style.animation = 'shake 0.45s ease';
+  document.getElementById('pin-error').classList.add('show');
+  setTimeout(() => { document.getElementById('pin-error').classList.remove('show'); dots.style.animation = ''; }, 1800);
+}
+function unlock() {
+  document.getElementById('pin-screen').classList.add('unlocking');
+  setTimeout(() => {
+    document.getElementById('pin-screen').style.display = 'none';
+    document.getElementById('page').classList.add('revealed');
+  }, 900);
+}
+document.querySelectorAll('.pin-key').forEach(key => {
+  key.addEventListener('click', () => {
+    const v = key.dataset.v; if (!v) return;
+    key.classList.add('pressed'); setTimeout(() => key.classList.remove('pressed'), 140);
+    if (v === 'del') { entered = entered.slice(0,-1); updateDots(); return; }
+    if (entered.length >= 4) return;
+    entered += v; updateDots();
+    if (entered.length === 4) setTimeout(() => {
+      if (entered === CORRECT) unlock();
+      else { entered = ''; updateDots(); shakeError(); }
+    }, 200);
+  });
+});
+document.addEventListener('keydown', e => {
+  if (document.getElementById('pin-screen').style.display === 'none') return;
+  if (e.key >= '0' && e.key <= '9') document.querySelector(`.pin-key[data-v="${e.key}"]`)?.click();
+  if (e.key === 'Backspace') document.querySelector('.pin-key[data-v="del"]')?.click();
+});
+
+/* ── REVEAL ON SCROLL ── */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) { setTimeout(() => e.target.classList.add('visible'), i * 80); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.06 });
+document.querySelectorAll('[data-reveal]').forEach(el => obs.observe(el));
+
+/* ── SIDE NAV ── */
+function toggleNav() {
+  const nav = document.getElementById('sideNav');
+  const overlay = document.getElementById('navOverlay');
+  const toggle = document.getElementById('navToggle');
+  nav.classList.toggle('open'); overlay.classList.toggle('show'); toggle.classList.toggle('open');
+  document.body.style.overflow = nav.classList.contains('open') ? 'hidden' : '';
+}
+function closeNav() {
+  document.getElementById('sideNav').classList.remove('open');
+  document.getElementById('navOverlay').classList.remove('show');
+  document.getElementById('navToggle').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
+
+/* ── ACTIVE NAV LINK ── */
+const sideLinks = document.querySelectorAll('.side-nav-link');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  document.querySelectorAll('section[id]').forEach(s => { if (window.scrollY >= s.offsetTop - 140) cur = s.id; });
+  sideLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#'+cur));
+}, { passive: true });
+
+/* ── PARALLAX ── */
+const geos = document.querySelectorAll('.hero-geo');
+window.addEventListener('scroll', () => {
+  if (window.scrollY < window.innerHeight)
+    geos.forEach((g,i) => { g.style.transform = `translateY(${window.scrollY*(0.02+i*0.007)}px)`; });
+}, { passive: true });
+
+/* ── TRANSLATION TOGGLE ── */
+function toggleTrans(btn) {
+  const text = btn.nextElementSibling;
+  const isOpen = text.classList.toggle('visible');
+  btn.classList.toggle('open', isOpen);
+  btn.querySelector('span').textContent = isOpen ? 'ocultar' : 'ver tradução';
+}
+
+/* ══════════════════════════════════════════════════════
+   EXERCISE DATA
+══════════════════════════════════════════════════════ */
+const part1Data = [
+  { sentence: "1. The author ___ several books on history throughout his career.", options: ["has published","published"], correct: "has published", both: false },
+  { sentence: "2. Our company ___ a customer satisfaction survey last year.", options: ["has conducted","conducted"], correct: "conducted", both: false },
+  { sentence: "3. The car ___ multiple repairs before being sold to the new owner.", options: ["has undergone","underwent"], correct: "underwent", both: false },
+  { sentence: "4. The engineering team ___ a new software system last year, and it ___ operational costs considerably.", options: ["implemented / has reduced","implemented / reduced"], correct: "implemented / has reduced", both: true, bothNote: "Ambas possíveis na segunda parte: has reduced / reduced" },
+  { sentence: "5. ___ a project with such a tight deadline in your career?", options: ["Have you ever managed","Did you ever manage"], correct: "Have you ever managed", both: false },
+  { sentence: "6. The board of directors ___ the new remote work policy in March, and branches nationwide ___ adopting it.", options: ["approved / have started","has approved / started"], correct: "approved / have started", both: true, bothNote: "Ambas possíveis na segunda parte: have started / started" },
+  { sentence: "7. The lead designer ___ with international fashion brands over the past decade.", options: ["has collaborated","collaborated"], correct: "has collaborated", both: false },
+  { sentence: "8. ___ major technical issues when launching a new website?", options: ["Have you ever encountered","Did you ever encounter"], correct: "Have you ever encountered", both: false }
+];
+
+const part2Data = [
+  { sentence: "1. The boss isn't available right now. He has ___ to the bank.", correct: "gone" },
+  { sentence: "2. My sister has ___ to multiple language courses abroad.", correct: "been" },
+  { sentence: "3. John isn't at home right now. He has ___ to the supermarket to buy milk.", correct: "gone" },
+  { sentence: "4. The English teacher has ___ to London several times to study.", correct: "been" },
+  { sentence: "5. Have you ever ___ to the new shopping mall downtown?", correct: "been" },
+  { sentence: "6. The mechanic isn't here. He has ___ to get some tools.", correct: "gone" },
+  { sentence: "7. Maria has ___ to France for a vacation, but now she has ___ to Germany for work.", correct: "been / gone" },
+  { sentence: "8. My friend has ___ to three different countries this year.", correct: "been" }
+];
+
+const part3Data = [
+  { label: "Dialogue 1", lines: [
+    { sp:"A", text:"Where's Daniel?" },
+    { sp:"B", text:"He ___ home.", hint:"go", answers:["has gone"] },
+    { sp:"A", text:"When ___ he ___?", hint:"leave", answers:["did","leave"] },
+    { sp:"B", text:"About twenty minutes ago." }
+  ]},
+  { label: "Dialogue 2", lines: [
+    { sp:"A", text:"___ you ever ___ to a Michelin-star restaurant?", hint:"be", answers:["Have","been"] },
+    { sp:"B", text:"Yes, I have. We ___ last month in Paris, and the food ___ extraordinary.", hint:"dine / be", answers:["dined","was"] }
+  ]},
+  { label: "Dialogue 3", lines: [
+    { sp:"A", text:"___ Emma ___ yet?", hint:"arrive", answers:["Has","arrived"] },
+    { sp:"B", text:"No, she ___ just fifteen minutes ago to say she'll be late.", hint:"call", answers:["called"] }
+  ]},
+  { label: "Dialogue 4", lines: [
+    { sp:"A", text:"I ___ the new Christopher Nolan film last night. I absolutely ___ it.", hint:"see / love", answers:["saw","loved"] },
+    { sp:"B", text:"Really? I ___ it last week too, and I ___ it brilliant.", hint:"watch / find", answers:["watched","found"] }
+  ]},
+  { label: "Dialogue 5", lines: [
+    { sp:"A", text:"___ you ever ___ something truly unforgettable while travelling?", hint:"experience", answers:["Have","experienced"] },
+    { sp:"B", text:"Yes, I ___ a haunted castle in Scotland once. I ___ anything like that before.", hint:"visit / never see", answers:["visited","had never seen"] }
+  ]},
+  { label: "Dialogue 6", lines: [
+    { sp:"A", text:"___ you ___ to New York?", hint:"be", answers:["Have","been"] },
+    { sp:"B", text:"Yes, several times." },
+    { sp:"A", text:"When ___ you last ___ there?", hint:"go", answers:["did","go"] },
+    { sp:"B", text:"In 2019, when I ___ a summer course at NYU.", hint:"take", answers:["took"] },
+    { sp:"A", text:"___ you ___ it?", hint:"enjoy", answers:["Did","enjoy"] },
+    { sp:"B", text:"Absolutely. I ___ some of the best weeks of my life.", hint:"spend", answers:["spent"] }
+  ]},
+  { label: "Dialogue 7", lines: [
+    { sp:"A", text:"Have you ever ___ a concert that completely blew your mind?", hint:"attend", answers:["attended"] },
+    { sp:"B", text:"Yes, I ___ Coldplay live in London two years ago, and it ___ incredible.", hint:"see / be", answers:["saw","was"] }
+  ]},
+  { label: "Dialogue 8", lines: [
+    { sp:"A", text:"___ you ___ to Marco recently?", hint:"speak", answers:["Have","spoken"] },
+    { sp:"B", text:"No, not recently. What about you?" },
+    { sp:"A", text:"Yes, I ___ a call from him last week.", hint:"get", answers:["got"] },
+    { sp:"B", text:"Really? What ___ he ___?", hint:"say", answers:["did","say"] },
+    { sp:"A", text:"He ___ a new job in Berlin last month, and now he's planning to move there.", hint:"start", answers:["started"] }
+  ]}
+];
+
+/* ── RENDER PART 1 ── */
+function renderPart1() {
+  const c = document.getElementById('part1');
+  part1Data.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'exercise-item';
+    div.innerHTML = `
+      <div class="question-text">${item.sentence}</div>
+      <div class="options-group">
+        ${item.options.map(opt => `<button class="option-btn" data-q="${i}" data-opt="${opt}" onclick="selectOpt1(this,${i})">${opt}</button>`).join('')}
+      </div>
+      <div class="feedback-inline" id="fb1-${i}"></div>`;
+    c.appendChild(div);
+  });
+}
+
+/* ── RENDER PART 2 ── */
+function renderPart2() {
+  const c = document.getElementById('part2');
+  part2Data.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'exercise-item';
+    div.innerHTML = `
+      <div class="question-text">${item.sentence}</div>
+      <div class="options-group">
+        <button class="option-btn" data-q="${i}" data-opt="been" onclick="selectOpt2(this,${i})">been</button>
+        <button class="option-btn" data-q="${i}" data-opt="gone" onclick="selectOpt2(this,${i})">gone</button>
+      </div>
+      <div class="feedback-inline" id="fb2-${i}"></div>`;
+    c.appendChild(div);
+  });
+}
+
+/* ── RENDER PART 3 ── */
+function renderPart3() {
+  const c = document.getElementById('part3');
+  part3Data.forEach((dlg, di) => {
+    const div = document.createElement('div');
+    div.className = 'fill-exercise';
+    div.innerHTML = `<div class="context">${dlg.label}</div>`;
+    dlg.lines.forEach((line, li) => {
+      const lineDiv = document.createElement('div');
+      lineDiv.className = 'fill-line';
+      const sp = `<span class="fill-speaker sp${line.sp}">${line.sp}:</span>`;
+      let txt = line.text;
+      if (line.answers) {
+        line.answers.forEach((ans, ai) => {
+          txt = txt.replace('___', `<input class="blank-input" id="inp-${di}-${li}-${ai}" data-answer="${ans}" type="text" autocomplete="off" spellcheck="false">`);
+        });
+        lineDiv.innerHTML = sp + ' ' + txt + (line.hint ? ` <span class="hint-verb">(${line.hint})</span>` : '');
+      } else {
+        lineDiv.innerHTML = sp + ' ' + txt;
+      }
+      div.appendChild(lineDiv);
+    });
+    c.appendChild(div);
+  });
+}
+
+function selectOpt1(btn, i) {
+  document.querySelectorAll(`.option-btn[data-q="${i}"]`).forEach(b => {
+    if (b.dataset.opt !== undefined && !b.classList.contains('correct') && !b.classList.contains('incorrect') && !b.classList.contains('reveal-correct')) b.classList.remove('selected');
+  });
+  btn.classList.add('selected');
+}
+function selectOpt2(btn, i) {
+  document.querySelectorAll(`#part2 .option-btn[data-q="${i}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function checkPart1() {
+  let correct = 0;
+  part1Data.forEach((item, i) => {
+    const btns = document.querySelectorAll(`.option-btn[data-q="${i}"]`);
+    const fb = document.getElementById(`fb1-${i}`);
+    let chosen = null;
+    btns.forEach(b => { if (b.classList.contains('selected')) chosen = b.dataset.opt; });
+    if (!chosen) return;
+    btns.forEach(b => b.disabled = true);
+    if (item.both || chosen === item.correct) {
+      btns.forEach(b => { if (b.classList.contains('selected')) b.classList.add('correct'); });
+      fb.textContent = item.both ? `✓ ${item.bothNote || 'Ambas as formas são aceitas.'}` : '✓ Correto!';
+      fb.className = 'feedback-inline show ok'; correct++;
+    } else {
+      btns.forEach(b => { if (b.classList.contains('selected')) b.classList.add('incorrect'); });
+      btns.forEach(b => { if (b.dataset.opt === item.correct) b.classList.add('reveal-correct'); });
+      fb.textContent = `✗ Resposta: ${item.correct}`;
+      fb.className = 'feedback-inline show no';
+    }
+  });
+  document.getElementById('score1').innerHTML = `<div class="score-badge"><span class="score-num">${correct}</span> / ${part1Data.length} corretas</div>`;
+}
+
+function checkPart2() {
+  let correct = 0;
+  part2Data.forEach((item, i) => {
+    const btns = document.querySelectorAll(`#part2 .option-btn[data-q="${i}"]`);
+    const fb = document.getElementById(`fb2-${i}`);
+    let chosen = null;
+    btns.forEach(b => { if (b.classList.contains('selected')) chosen = b.dataset.opt; });
+    if (!chosen) return;
+    btns.forEach(b => b.disabled = true);
+    const correctVals = item.correct.split(' / ');
+    if (correctVals.includes(chosen)) {
+      btns.forEach(b => { if (b.classList.contains('selected')) b.classList.add('correct'); });
+      fb.textContent = '✓ Correto!'; fb.className = 'feedback-inline show ok'; correct++;
+    } else {
+      btns.forEach(b => { if (b.classList.contains('selected')) b.classList.add('incorrect'); });
+      btns.forEach(b => { if (correctVals.includes(b.dataset.opt)) b.classList.add('reveal-correct'); });
+      fb.textContent = `✗ Resposta: ${item.correct}`; fb.className = 'feedback-inline show no';
+    }
+  });
+  document.getElementById('score2').innerHTML = `<div class="score-badge"><span class="score-num">${correct}</span> / ${part2Data.length} corretas</div>`;
+}
+
+function checkPart3() {
+  let total = 0, correct = 0;
+  document.querySelectorAll('#part3 .blank-input').forEach(inp => {
+    total++;
+    inp.disabled = true;
+    const user = inp.value.trim().toLowerCase();
+    const ans = inp.dataset.answer.trim().toLowerCase();
+    inp.classList.add(user === ans ? 'correct' : 'incorrect');
+    if (user === ans) correct++;
+  });
+  document.getElementById('score3').innerHTML = `<div class="score-badge"><span class="score-num">${correct}</span> / ${total} corretas</div>`;
+}
+
+function revealPart1() {
+  part1Data.forEach((item, i) => {
+    const btns = document.querySelectorAll(`.option-btn[data-q="${i}"]`);
+    btns.forEach(b => { b.disabled = true; b.classList.remove('selected','correct','incorrect','reveal-correct'); if (b.dataset.opt === item.correct) b.classList.add('reveal-correct'); });
+    const fb = document.getElementById(`fb1-${i}`);
+    fb.textContent = item.both ? `✓ ${item.bothNote}` : `Resposta: ${item.correct}`;
+    fb.className = 'feedback-inline show ok';
+  });
+}
+
+function revealPart2() {
+  part2Data.forEach((item, i) => {
+    const btns = document.querySelectorAll(`#part2 .option-btn[data-q="${i}"]`);
+    const correctVals = item.correct.split(' / ');
+    btns.forEach(b => { b.disabled = true; b.classList.remove('selected','correct','incorrect','reveal-correct'); if (correctVals.includes(b.dataset.opt)) b.classList.add('reveal-correct'); });
+    const fb = document.getElementById(`fb2-${i}`);
+    fb.textContent = `Resposta: ${item.correct}`; fb.className = 'feedback-inline show ok';
+  });
+}
+
+function revealPart3() {
+  document.querySelectorAll('#part3 .blank-input').forEach(inp => {
+    inp.disabled = true; inp.classList.remove('correct','incorrect');
+    inp.value = inp.dataset.answer; inp.classList.add('correct');
+  });
+}
+
+/* ── INIT ── */
+renderPart1();
+renderPart2();
+renderPart3();
+</script>
+</body>
+</html>
