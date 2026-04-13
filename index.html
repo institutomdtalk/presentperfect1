@@ -550,113 +550,6 @@ body {
   font-family: var(--serif); font-size: 22px; color: var(--gold); font-style: italic;
 }
 
-/* ═══ SERIES NAVIGATION ═══ */
-.series-nav {
-  background: var(--navy-deep);
-  border-top: 1px solid var(--rule);
-  padding: 80px 32px;
-  position: relative; overflow: hidden;
-}
-.series-nav::before {
-  content: ''; position: absolute; inset: 0;
-  background-image: radial-gradient(circle, rgba(196,164,90,0.07) 1px, transparent 1px);
-  background-size: 44px 44px; pointer-events: none; opacity: 0.5;
-}
-.series-nav::after {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.3;
-}
-.series-nav-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
-.series-nav-header { margin-bottom: 52px; }
-.series-nav-overline {
-  font-size: 9px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase;
-  color: var(--gold); display: block; margin-bottom: 12px;
-}
-.series-nav-title {
-  font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.4rem);
-  font-weight: 300; color: var(--white); line-height: 1.15; margin-bottom: 16px;
-}
-.series-nav-title em { font-style: italic; color: var(--gold-light); }
-.series-nav-desc {
-  font-size: 14px; font-weight: 300; color: var(--muted); max-width: 560px; line-height: 1.85;
-}
-.series-cards {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
-  background: var(--gold-line);
-}
-@media (max-width: 860px) {
-  .series-cards { grid-template-columns: 1fr; }
-}
-.series-card {
-  background: var(--navy-surface); padding: 32px 28px;
-  display: flex; flex-direction: column;
-  position: relative; transition: background 0.3s;
-}
-.series-card--current { background: var(--navy-mid); }
-.series-card--current::after {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--gold), var(--gold-light));
-}
-.series-card--next, .series-card--exercises { opacity: 0.7; }
-.series-card--next:hover, .series-card--exercises:hover { background: rgba(255,255,255,0.02); opacity: 0.85; }
-.series-card-top {
-  display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;
-}
-.series-card-num {
-  font-family: var(--serif); font-size: 2.4rem; font-weight: 300; font-style: italic;
-  color: rgba(196,164,90,0.3); line-height: 1;
-}
-.series-card--current .series-card-num { color: var(--gold); }
-.series-card-badge {
-  font-size: 8px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
-  padding: 4px 10px; border-radius: 1px;
-}
-.series-card-badge--current {
-  background: rgba(196,164,90,0.15); color: var(--gold); border: 1px solid rgba(196,164,90,0.3);
-}
-.series-card-badge--soon {
-  background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.08);
-}
-.series-card-title {
-  font-family: var(--serif); font-size: 1.3rem; font-weight: 400;
-  color: var(--white); line-height: 1.2; margin-bottom: 6px;
-}
-.series-card-title em { font-style: italic; color: var(--gold-light); }
-.series-card--next .series-card-title, .series-card--exercises .series-card-title { color: rgba(255,255,255,0.6); }
-.series-card-level {
-  font-size: 9px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
-  color: var(--gold); margin-bottom: 24px;
-}
-.series-card--next .series-card-level, .series-card--exercises .series-card-level { color: rgba(196,164,90,0.4); }
-.series-card-topics {
-  list-style: none; display: flex; flex-direction: column; gap: 8px;
-  flex: 1; margin-bottom: 28px;
-}
-.series-card-topics li {
-  font-size: 12px; font-weight: 300; color: var(--muted); line-height: 1.5;
-  padding-left: 14px; position: relative;
-}
-.series-card-topics li::before {
-  content: ''; position: absolute; left: 0; top: 8px;
-  width: 5px; height: 1px; background: rgba(196,164,90,0.4);
-}
-.series-card--current .series-card-topics li { color: rgba(255,255,255,0.6); }
-.series-card--current .series-card-topics li::before { background: var(--gold); }
-.series-card-cta { margin-top: auto; }
-.series-btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
-  padding: 10px 20px; text-decoration: none; border-radius: 1px; transition: all 0.25s;
-}
-.series-btn--active {
-  background: rgba(196,164,90,0.12); color: var(--gold); border: 1px solid rgba(196,164,90,0.35);
-}
-.series-btn--active:hover { background: rgba(196,164,90,0.2); border-color: var(--gold); }
-.series-btn--disabled {
-  background: transparent; color: rgba(255,255,255,0.18);
-  border: 1px solid rgba(255,255,255,0.07); cursor: default;
-}
-
 /* ═══ MORE / FOOTER ═══ */
 .more-section {
   background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 100%);
@@ -1196,102 +1089,17 @@ footer::before {
 
 </main>
 
-<!-- CTA -->
 <div class="more-section">
-  <div class="more-left">Agora é hora de<br><em>continuar sua jornada.</em></div>
+  <div class="more-left">Continue practising.<br><em>More exercises await.</em></div>
   <div class="more-links">
-    <a href="https://institutomdtalk.github.io/portaldoaluno/" target="_blank" class="btn-more">Voltar ao Portal do Aluno <span class="btn-arrow">&#8594;</span></a>
-    <a href="#exercises" class="btn-more secondary">Refazer os Exercises <span class="btn-arrow">&#8594;</span></a>
-  </div>
-</div>
-
-<!-- SERIES NAVIGATION -->
-<div class="series-nav">
-  <div class="series-nav-inner">
-    <div class="series-nav-header">
-      <span class="series-nav-overline">Grammar Series</span>
-      <h2 class="series-nav-title">Present Perfect — <em>Complete Series</em></h2>
-      <p class="series-nav-desc">Do zero ao domínio total. Cada módulo aprofunda uma camada do Present Perfect — de A1 a C2, cobrindo todas as nuances que o native speaker usa e percebe.</p>
-    </div>
-
-    <div class="series-cards">
-
-      <!-- Card 1 — current -->
-      <div class="series-card series-card--current">
-        <div class="series-card-top">
-          <span class="series-card-num">I</span>
-          <span class="series-card-badge series-card-badge--current">Você está aqui</span>
-        </div>
-        <h3 class="series-card-title">Present Perfect <em>1</em></h3>
-        <p class="series-card-level">A1 — C2</p>
-        <ul class="series-card-topics">
-          <li>Estrutura: have/has + Past Participle</li>
-          <li>Experiência passada — o "quando" não importa</li>
-          <li>Been vs. Gone — a regra da passagem</li>
-          <li>PP × Past Simple — a dinâmica da conversa</li>
-          <li>Aplicação clínica — anamnese e sintomas</li>
-        </ul>
-        <div class="series-card-cta">
-          <a href="#intro" class="series-btn series-btn--active">Rever conteúdo &#8594;</a>
-        </div>
-      </div>
-
-      <!-- Card 2 — next -->
-      <div class="series-card series-card--next">
-        <div class="series-card-top">
-          <span class="series-card-num">II</span>
-          <span class="series-card-badge series-card-badge--soon">Em breve</span>
-        </div>
-        <h3 class="series-card-title">Present Perfect <em>2</em></h3>
-        <p class="series-card-level">B1 — C2</p>
-        <ul class="series-card-topics">
-          <li>For e Since — duração até o presente</li>
-          <li>Just, Already, Yet, Still — marcadores temporais</li>
-          <li>Present Perfect Continuous</li>
-          <li>PP com Ever, Never, Before</li>
-          <li>Nuances C1/C2 — registros formal e acadêmico</li>
-        </ul>
-        <div class="series-card-cta">
-          <span class="series-btn series-btn--disabled">Coming Soon</span>
-        </div>
-      </div>
-
-      <!-- Card 3 — exercises -->
-      <div class="series-card series-card--exercises">
-        <div class="series-card-top">
-          <span class="series-card-num">+</span>
-          <span class="series-card-badge series-card-badge--soon">Em breve</span>
-        </div>
-        <h3 class="series-card-title">Access More <em>Exercises</em></h3>
-        <p class="series-card-level">A1 — C2 · All Levels</p>
-        <ul class="series-card-topics">
-          <li>Exercícios clínicos — diálogos médico-paciente</li>
-          <li>Error correction — encontre e corrija o erro</li>
-          <li>Translation drills — PT → EN</li>
-          <li>Cloze tests com textos médicos reais</li>
-          <li>Simulados cronometrados por nível</li>
-        </ul>
-        <div class="series-card-cta">
-          <span class="series-btn series-btn--disabled">Coming Soon</span>
-        </div>
-      </div>
-
-    </div>
+    <a href="exercises-present-perfect-1.html" class="btn-more">Access Extra Exercises <span class="btn-arrow">&#8594;</span></a>
+    <a href="present-perfect-2.html" class="btn-more">Present Perfect 2 <span class="btn-arrow">&#8594;</span></a>
+    <a href="https://institutomdtalk.github.io/portaldoaluno/" target="_blank" class="btn-more secondary">Return to Student Portal <span class="btn-arrow">&#8594;</span></a>
   </div>
 </div>
 
 <footer>
   <p class="footer-brand">Instituto MD Talk</p>
-  <div class="footer-links">
-    <a href="https://instagram.com/inglesmedico.thaifaria" target="_blank" class="footer-link">
-      <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-      @inglesmedico.thaifaria
-    </a>
-    <a href="https://wa.me/5514997758941" target="_blank" class="footer-link">
-      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-      +55 14 99775-8941
-    </a>
-  </div>
   <p class="footer-copy">Present Perfect I · Grammar Series · A1–C2 &nbsp;&#183;&nbsp; 2026</p>
 </footer>
 
